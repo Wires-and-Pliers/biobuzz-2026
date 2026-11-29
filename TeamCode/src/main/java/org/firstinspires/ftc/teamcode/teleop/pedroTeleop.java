@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name="Pedro Teleop with Panels")
+@TeleOp
 public class pedroTeleop extends OpMode {
     private Follower follower;
     Telemetry panelsTelemetry;
