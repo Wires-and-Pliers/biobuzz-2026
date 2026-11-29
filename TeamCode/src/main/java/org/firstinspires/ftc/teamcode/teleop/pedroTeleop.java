@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.ManualDrive;
 
 @TeleOp
 public class pedroTeleop extends OpMode {
@@ -30,8 +32,15 @@ public class pedroTeleop extends OpMode {
         double lateral = -gamepad1.left_stick_x;
         double turn = -gamepad1.right_stick_x;
 
+        DrivePowers powers = ManualDrive.fieldCentric(
+                forward,
+                lateral,
+                turn,
+                follower.pose().heading()
+        );
+
         // Pedro pathing driving with the follower
-        follower.manual(forward, lateral, turn);
+        ManualDrive.driveOrHold(follower, powers);
         follower.update();
         Pose robotPose = follower.pose(); // Gets pose of follower
 
