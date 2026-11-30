@@ -1,8 +1,7 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.auto;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.pedropathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import com.pedropathing.api.PoseFactory;
@@ -23,12 +22,26 @@ public class PedroMovement extends OpMode{
     private final Pose startPose = p.of(0, 0, 90);
     private final Pose park = p.of(10, 40, 90);
 
-    private Path park() {
+    private final Pose end = p.of(10, 40, 90);
+    private final Pose point1Control1 = p.of(-10, 20, 0);
+
+    private boolean configured = false;
+
+    public Path curveTest() {
+        return curve(startPose, point1Control1, end).linear(startPose, end);
+    }
+
+    private Path lineTest() {
         return line(startPose, park).linear(startPose, park);
     }
-    private Command autoRoutine() {
+    private Command autoRoutineCurve() {
         return sequential(
-                follow(follower, park())
+                follow(follower, curveTest())
+        );
+    }
+    private Command autoRoutineLine() {
+        return sequential(
+                follow(follower, lineTest())
         );
     }
 
@@ -38,18 +51,26 @@ public class PedroMovement extends OpMode{
 
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
+        follower.update();
 
-    }
-
-    @Override
-    public void start() {
-        schedule(follow(follower, park()));
-        schedule(autoRoutine());
     }
 
     @Override
     public void loop() {
+
+        telemetry.addLine("a for curve test, b for line test");
+        telemetry.update();
+        if (!configured) {
+            if (gamepad1.aWasPressed()) {
+                schedule(autoRoutineCurve());
+                configured = true;
+            } else if (gamepad1.bWasPressed()) {
+                schedule(autoRoutineLine());
+                configured = true;
+            }
+        } else {
         follower.update();
         Scheduler.execute();
+        }
     }
 }
