@@ -9,12 +9,11 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
-
+import org.firstinspires.ftc.teamcode.teleop.Movement;
 import org.firstinspires.ftc.robotcontroller.external.samples.externalhardware.RobotHardware;
+import org.firstinspires.ftc.teamcode.teleop.Movement;
 
 @TeleOp(name="Scrimmage TeleOp")
-
-
 public class TeleOpScrimmageTest extends OpMode {
 
     DcMotor frontLeftDrive = null;
@@ -24,20 +23,13 @@ public class TeleOpScrimmageTest extends OpMode {
     IMU imu;
 
     Movement Move = null;
-
     @Override
-
     public void init(){
-
         Move = new Movement();
-
     }
 
-
     public void loop(){
-
         Move.move(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-
     }
 
 }
