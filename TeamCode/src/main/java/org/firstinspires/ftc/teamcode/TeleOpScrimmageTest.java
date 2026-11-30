@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -29,7 +30,7 @@ public class TeleOpScrimmageTest extends OpMode {
 
     public void init(){
 
-        Move = new Movement();
+        Move = new Movement(hardwareMap, telemetry);
 
     }
 

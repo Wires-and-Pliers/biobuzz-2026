@@ -4,7 +4,6 @@ package org.firstinspires.ftc.teamcode;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
 import static java.nio.file.Files.move;
-
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -52,7 +51,7 @@ public class MovementWithIMU extends OpMode{
         double theta = Math.atan2(forward, right);
         double r = Math.hypot(right, forward);
 
-        Movement mov = new Movement();
+        Movement mov = new Movement(hardwareMap, telemetry);
 
         // Second, rotate angle by the angle the robot is pointing
         theta = AngleUnit.normalizeRadians(theta -
@@ -71,7 +70,7 @@ public class MovementWithIMU extends OpMode{
         telemetry.addLine("Press A to reset Yaw");
         telemetry.addLine("Hold left bumper to drive in robot relative");
 
-        Movement mov = new Movement();
+        Movement mov = new Movement(hardwareMap, telemetry);
 
 
         if (gamepad1.a) {
