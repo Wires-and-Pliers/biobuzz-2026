@@ -32,7 +32,7 @@ public class TeleOpScrimmageTest extends OpMode {
     double bobOpen = 0;
     double bobClose = 0.5;
     double pollenCatcherUp = 0.95;
-    double pollenCatcherDown = 0.35;
+    double pollenCatcherDown = 0.37;
     boolean catcherUp = true;
     boolean flywheelOn = false;
     double flywheelPower = -0.8;

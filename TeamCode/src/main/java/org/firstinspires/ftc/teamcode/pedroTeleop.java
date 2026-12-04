@@ -30,8 +30,8 @@ public class pedroTeleop extends OpMode {
     // servo location constants
     double bobOpen = 0;
     double bobClose = 0.5;
-    double pollenCatcherUp = 0.35;
-    double pollenCatcherDown = 0.95;
+    double pollenCatcherUp = 0.95;
+    double pollenCatcherDown = 0.37;
     boolean catcherUp = true;
     boolean flywheelOn = false;
     double flywheelPower = -0.75;
@@ -86,12 +86,25 @@ public class pedroTeleop extends OpMode {
             if (!flywheelOn) {
                 fly.setPower(flywheelPower);
                 flywheelOn = true;
-                telemetry.addData("flywheel:", "test");
+                telemetry.addData("flywheel ", "on");
                 telemetry.update();
             } else {
                 fly.setPower(0);
                 flywheelOn = false;
+                telemetry.addData("flywheel ", "off");
+                telemetry.update();
             }
+        }
+
+        // Adjust flywheel power with dpad up and down
+        if (gamepad1.dpad_down){
+            flywheelPower -= 0.2;
+            telemetry.addData("flywheel power:", flywheelPower);
+            telemetry.update();
+        } else if (gamepad1.dpad_up){
+            flywheelPower += 0.2;
+            telemetry.addData("flywheel power:", flywheelPower);
+            telemetry.update();
         }
 
         // Bob (flywheel gate): a
@@ -101,14 +114,14 @@ public class pedroTeleop extends OpMode {
             bob.setPosition(bobOpen);
         }
 
-        // Pollen catcher: x
+        // Pollen catcher: b
         if (gamepad1.bWasPressed()){
             if (catcherUp){
                 pollenCatcher.setPosition(pollenCatcherDown);
                 catcherUp = false;
             }
             else {
-                pollenCatcher.setPosition(pollenCatcherDown);
+                pollenCatcher.setPosition(pollenCatcherUp);
                 catcherUp = true;
             }
         }
@@ -118,6 +131,11 @@ public class pedroTeleop extends OpMode {
         panelsTelemetry.addData("Robot Y", robotPose.y());
         panelsTelemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
         panelsTelemetry.update();
+
+        // Telemetry
+        telemetry.addData("Robot Y", robotPose.y());
+        telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
+        telemetry.update();
 
         updateField(robotPose.x(), robotPose.y(), robotPose.heading());
     }
