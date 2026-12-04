@@ -35,6 +35,8 @@ public class TeleOpScrimmageTest extends OpMode {
     double bobClose = 0.5;
     double pollenCatcherUp = 0;
     double pollenCatcherDown = 0.5;
+    boolean catcherUp = true;
+    boolean flywheel = false;
 
 
     Movement Move = null;
@@ -71,14 +73,17 @@ public class TeleOpScrimmageTest extends OpMode {
         }
 
         // flywheel code: do left trigger
-        if (gamepad1.left_trigger > 0.1){
-            fly.setPower(1);
-            telemetry.addData("flywheel:", "test");
-            telemetry.update();
-        } else if (gamepad1.left_bumper){
-            fly.setPower(-1);
-        } else {
+        if (gamepad1.left_trigger_pressed){
+            if (!flywheel) {
+                fly.setPower(-0.7);
+                flywheel = true;
+                telemetry.addData("flywheel:", "test");
+                telemetry.update();
+            }
+         else {
             fly.setPower(0);
+            flywheel = false;
+         }
         }
 
         // Bob (flywheel gate): a
@@ -89,10 +94,15 @@ public class TeleOpScrimmageTest extends OpMode {
         }
 
         // Pollen catcher: x
-        if (gamepad1.xWasPressed()){
+        if (gamepad1.bWasPressed()){
+            if (catcherUp){
             pollenCatcher.setPosition(pollenCatcherDown);
-        } else if (gamepad1.yWasPressed()){
-            pollenCatcher.setPosition(pollenCatcherUp);
+            catcherUp = false;
+            }
+            else {
+                pollenCatcher.setPosition(pollenCatcherDown);
+                catcherUp = true;
+            }
         }
     }
 }
