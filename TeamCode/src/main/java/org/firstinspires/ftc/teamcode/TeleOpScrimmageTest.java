@@ -15,8 +15,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcontroller.external.samples.externalhardware.RobotHardware;
 
 @TeleOp(name="Scrimmage TeleOp")
-
-
 public class TeleOpScrimmageTest extends OpMode {
 
     // Hardware inits
@@ -30,14 +28,14 @@ public class TeleOpScrimmageTest extends OpMode {
     Servo bob;
     Servo pollenCatcher;
 
-    // servo location constants
+    // mechanical constants
     double bobOpen = 0;
     double bobClose = 0.5;
-    double pollenCatcherUp = 0;
-    double pollenCatcherDown = 0.5;
+    double pollenCatcherUp = 0.95;
+    double pollenCatcherDown = 0.35;
     boolean catcherUp = true;
-    boolean flywheel = false;
-
+    boolean flywheelOn = false;
+    double flywheelPower = -0.8;
 
     Movement Move = null;
 
@@ -63,7 +61,7 @@ public class TeleOpScrimmageTest extends OpMode {
         // Drive code
         Move.driveFieldRelative(gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
-        // Intake code: right trigger
+        // Intake code: right trigger -- bumper is negative
         if (gamepad1.right_trigger > 0.1){
             intake.setPower(1);
         } else if (gamepad1.right_bumper){
@@ -74,15 +72,14 @@ public class TeleOpScrimmageTest extends OpMode {
 
         // flywheel code: do left trigger
         if (gamepad1.left_trigger_pressed){
-            if (!flywheel) {
-                fly.setPower(-0.7);
-                flywheel = true;
+            if (!flywheelOn) {
+                fly.setPower(flywheelPower);
+                flywheelOn = true;
                 telemetry.addData("flywheel:", "test");
                 telemetry.update();
-            }
-         else {
+            } else {
             fly.setPower(0);
-            flywheel = false;
+            flywheelOn = false;
          }
         }
 
@@ -93,14 +90,14 @@ public class TeleOpScrimmageTest extends OpMode {
             bob.setPosition(bobOpen);
         }
 
-        // Pollen catcher: x
+        // Pollen catcher: b
         if (gamepad1.bWasPressed()){
             if (catcherUp){
             pollenCatcher.setPosition(pollenCatcherDown);
             catcherUp = false;
             }
             else {
-                pollenCatcher.setPosition(pollenCatcherDown);
+                pollenCatcher.setPosition(pollenCatcherUp);
                 catcherUp = true;
             }
         }

@@ -21,7 +21,7 @@ public class PedroMovement extends OpMode{
     private final PoseFactory p = PoseFactory.degrees();
     // Poses
     private final Pose startPose = p.of(0, 0, 90);
-    private final Pose park = p.of(10, 40, 90);
+    private final Pose park = p.of(0, 10, 90);
 
     private Path park() {
         return line(startPose, park).linear(startPose, park);
