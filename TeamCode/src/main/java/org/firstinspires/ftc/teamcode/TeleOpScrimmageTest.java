@@ -19,6 +19,7 @@ import org.firstinspires.ftc.robotcontroller.external.samples.externalhardware.R
 
 public class TeleOpScrimmageTest extends OpMode {
 
+    // Hardware inits
     DcMotor frontLeftDrive = null;
     DcMotor backLeftDrive = null;
     DcMotor frontRightDrive = null;
@@ -28,6 +29,8 @@ public class TeleOpScrimmageTest extends OpMode {
     DcMotor fly;
     Servo bob;
     Servo pollenCatcher;
+
+    // servo location constants
     double bobOpen = 0;
     double bobClose = 0.5;
     double pollenCatcherUp = 0;
@@ -39,21 +42,26 @@ public class TeleOpScrimmageTest extends OpMode {
     @Override
 
     public void init(){
+        // init class Movement
         Move = new Movement(hardwareMap, telemetry);
+
+        // Hardware maps of hardware
         fly = hardwareMap.get(DcMotor.class, "flywheel");
         intake = hardwareMap.get(DcMotor.class, "intake");
         bob = hardwareMap.get(Servo.class, "bob");
         pollenCatcher = hardwareMap.get(Servo.class, "pollen_catcher");
 
+        // Start at init positions for bob and pollen catcher
         pollenCatcher.setPosition(pollenCatcherUp);
         bob.setPosition(bobClose);
     }
 
 
     public void loop(){
+        // Drive code
+        Move.driveFieldRelative(gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
-        Move.driveFieldRelative(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-
+        // Intake code: right trigger
         if (gamepad1.right_trigger > 0.1){
             intake.setPower(1);
         } else if (gamepad1.right_bumper){
@@ -62,6 +70,7 @@ public class TeleOpScrimmageTest extends OpMode {
             intake.setPower(0);
         }
 
+        // flywheel code: do left trigger
         if (gamepad1.left_trigger > 0.1){
             fly.setPower(1);
             telemetry.addData("flywheel:", "test");
@@ -72,12 +81,14 @@ public class TeleOpScrimmageTest extends OpMode {
             fly.setPower(0);
         }
 
-        if (gamepad1.aWasPressed()){
-            bob.setPosition(bobOpen);
-        } else if (gamepad1.bWasPressed()){
+        // Bob (flywheel gate): a
+        if (gamepad1.atRest()){
             bob.setPosition(bobClose);
+        } else {
+            bob.setPosition(bobOpen);
         }
 
+        // Pollen catcher: x
         if (gamepad1.xWasPressed()){
             pollenCatcher.setPosition(pollenCatcherDown);
         } else if (gamepad1.yWasPressed()){
