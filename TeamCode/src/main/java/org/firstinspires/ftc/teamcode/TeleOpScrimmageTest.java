@@ -82,7 +82,7 @@ public class TeleOpScrimmageTest extends OpMode {
         }
 
         // Bob (flywheel gate): a
-        if (gamepad1.atRest()){
+        if (gamepad1.a){
             bob.setPosition(bobClose);
         } else {
             bob.setPosition(bobOpen);
