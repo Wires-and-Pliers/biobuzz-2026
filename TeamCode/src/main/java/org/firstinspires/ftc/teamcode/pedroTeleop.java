@@ -34,7 +34,7 @@ public class pedroTeleop extends OpMode {
     double pollenCatcherDown = 0.37;
     boolean catcherUp = true;
     boolean flywheelOn = false;
-    double flywheelPower = -0.75;
+    double flywheelPower = -0.72;
 
     @Override
     public void init() {
@@ -71,7 +71,6 @@ public class pedroTeleop extends OpMode {
         follower.update();
         Pose robotPose = follower.pose(); // Gets pose of follower
 
-
         // Intake code: right trigger
         if (gamepad1.right_trigger > 0.1){
             intake.setPower(1);
@@ -86,26 +85,20 @@ public class pedroTeleop extends OpMode {
             if (!flywheelOn) {
                 fly.setPower(flywheelPower);
                 flywheelOn = true;
-                telemetry.addData("flywheel ", "on");
-                telemetry.update();
             } else {
                 fly.setPower(0);
                 flywheelOn = false;
-                telemetry.addData("flywheel ", "off");
-                telemetry.update();
             }
         }
+        telemetry.addData("flywheel ", flywheelOn);
 
         // Adjust flywheel power with dpad up and down
         if (gamepad1.dpad_down){
-            flywheelPower -= 0.2;
-            telemetry.addData("flywheel power:", flywheelPower);
-            telemetry.update();
+            flywheelPower -= 0.1;
         } else if (gamepad1.dpad_up){
-            flywheelPower += 0.2;
-            telemetry.addData("flywheel power:", flywheelPower);
-            telemetry.update();
+            flywheelPower += 0.1;
         }
+        telemetry.addData("flywheel power:", flywheelPower);
 
         // Bob (flywheel gate): a
         if (gamepad1.a){
@@ -133,6 +126,7 @@ public class pedroTeleop extends OpMode {
         panelsTelemetry.update();
 
         // Telemetry
+        telemetry.addData("Robot X", robotPose.x());
         telemetry.addData("Robot Y", robotPose.y());
         telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
         telemetry.update();
