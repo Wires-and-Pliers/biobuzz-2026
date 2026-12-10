@@ -15,7 +15,7 @@ import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp
+@TeleOp(name="Pedro TeleOp")
 public class pedroTeleop extends OpMode {
     private Follower follower;
     Telemetry panelsTelemetry;
@@ -35,6 +35,11 @@ public class pedroTeleop extends OpMode {
     boolean catcherUp = true;
     boolean flywheelOn = false;
     double flywheelPower = -0.72;
+    double intakePower = 1.0;
+
+    // Which constant the dpad is adjusting
+    String[] names = {"bobOpen", "bobClose", "pollenCatcherUp", "pollenCatcherDown", "flywheelPower", "intakePower"};
+    int adjusting = 4;
 
     @Override
     public void init() {
@@ -73,9 +78,9 @@ public class pedroTeleop extends OpMode {
 
         // Intake code: right trigger
         if (gamepad1.right_trigger > 0.1){
-            intake.setPower(1);
+            intake.setPower(intakePower);
         } else if (gamepad1.right_bumper){
-            intake.setPower(-1);
+            intake.setPower(-intakePower);
         } else {
             intake.setPower(0);
         }
@@ -91,14 +96,6 @@ public class pedroTeleop extends OpMode {
             }
         }
         telemetry.addData("flywheel ", flywheelOn);
-
-        // Adjust flywheel power with dpad up and down
-        if (gamepad1.dpad_down){
-            flywheelPower -= 0.1;
-        } else if (gamepad1.dpad_up){
-            flywheelPower += 0.1;
-        }
-        telemetry.addData("flywheel power:", flywheelPower);
 
         // Bob (flywheel gate): a
         if (gamepad1.a){
@@ -118,6 +115,38 @@ public class pedroTeleop extends OpMode {
                 catcherUp = true;
             }
         }
+
+        // Select a constant with dpad left and right
+        if (gamepad1.dpadLeftWasPressed()){
+            adjusting = (adjusting + names.length - 1) % names.length;
+        }
+        if (gamepad1.dpadRightWasPressed()){
+            adjusting = (adjusting + 1) % names.length;
+        }
+
+        // Adjust it with dpad up and down
+        double change = 0;
+        if (gamepad1.dpadUpWasPressed()){
+            change = 0.01;
+        } else if (gamepad1.dpadDownWasPressed()){
+            change = -0.01;
+        }
+
+        double value = 0;
+        switch (adjusting){
+            case 0: bobOpen += change; value = bobOpen; break;
+            case 1: bobClose += change; value = bobClose; break;
+            case 2: pollenCatcherUp += change; value = pollenCatcherUp; break;
+            case 3: pollenCatcherDown += change; value = pollenCatcherDown; break;
+            case 4: flywheelPower += change; value = flywheelPower; break;
+            case 5: intakePower += change; value = intakePower; break;
+        }
+        telemetry.addData("adjusting " + names[adjusting], "%.2f", value);
+
+        // Apply changes right away (bob and intake already update every loop)
+        pollenCatcher.setPosition(catcherUp ? pollenCatcherUp : pollenCatcherDown);
+        // If catcherUp, set it to pollenCatcherUp, else, pollenCatcherDown
+        fly.setPower(flywheelOn ? flywheelPower : 0);
 
         // Panels Telemetry: should also output to driver station
         panelsTelemetry.addData("Robot X", robotPose.x());
