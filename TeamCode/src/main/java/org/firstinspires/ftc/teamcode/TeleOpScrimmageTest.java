@@ -12,7 +12,9 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.teleop.Movement;
 import org.firstinspires.ftc.robotcontroller.external.samples.externalhardware.RobotHardware;
+import org.firstinspires.ftc.teamcode.teleop.Movement;
 
 @TeleOp(name="Scrimmage TeleOp")
 public class TeleOpScrimmageTest extends OpMode {

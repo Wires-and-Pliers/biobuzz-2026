@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.teleop;
 
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
@@ -37,7 +37,7 @@ public class MovementWithIMU extends OpMode{
         imu = hardwareMap.get(IMU.class, "imu");
         // This needs to be changed to match the orientation on your robot
         RevHubOrientationOnRobot.LogoFacingDirection logoDirection =
-                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
+                RevHubOrientationOnRobot.LogoFacingDirection.UP;
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
 
@@ -51,7 +51,7 @@ public class MovementWithIMU extends OpMode{
         double theta = Math.atan2(forward, right);
         double r = Math.hypot(right, forward);
 
-        Movement mov = new Movement(hardwareMap, telemetry);
+        Movement mov = new Movement();
 
         // Second, rotate angle by the angle the robot is pointing
         theta = AngleUnit.normalizeRadians(theta -
@@ -70,7 +70,7 @@ public class MovementWithIMU extends OpMode{
         telemetry.addLine("Press A to reset Yaw");
         telemetry.addLine("Hold left bumper to drive in robot relative");
 
-        Movement mov = new Movement(hardwareMap, telemetry);
+        Movement mov = new Movement();
 
 
         if (gamepad1.a) {
