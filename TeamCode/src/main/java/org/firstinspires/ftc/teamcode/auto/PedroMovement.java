@@ -15,35 +15,33 @@ import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 @Autonomous
-public class PedroMovement extends OpMode{
+public class PedroMovement extends OpMode {
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();
+    int counter = 0;
+    String team = "red";
+    Pose[] Positions = {p.of(0,0,0), p.of(0,70.75,0),
+            p.of(0,141.5,0)};
+    Pose[] MirroredPositions = {p.of(141.5, 0, 180), p.of(141.5,70.75, 180),
+                                p.of(141.5, 141.5, 180)};
+
     // Poses
-    private final Pose startPose = p.of(0, 0, 90);
+    private Pose startPose = p.of(0, 0, 0);
     private final Pose park = p.of(5, 5, 90);
 
     private final Pose end = p.of(10, 40, 90);
     private final Pose point1Control1 = p.of(-10, 20, 0);
-
-    private boolean configured = false;
-
     public Path curveTest() {
         return curve(startPose, point1Control1, end).linear(startPose, end);
     }
 
-    private Path lineTest() {
-        return line(startPose, park).linear(startPose, park);
-    }
-    private Command autoRoutineCurve() {
+
+    private Command autoRoutine() {
         return sequential(
                 follow(follower, curveTest())
         );
     }
-    private Command autoRoutineLine() {
-        return sequential(
-                follow(follower, lineTest())
-        );
-    }
+
 
     @Override
     public void init() {
@@ -54,23 +52,49 @@ public class PedroMovement extends OpMode{
         follower.update();
 
     }
+    @Override
+    public void init_loop() {
+
+        if (gamepad1.dpadDownWasPressed() && team == "blue"){
+            counter++;
+            startPose = Positions[counter];
+            if (counter > 2){
+                counter = 0;
+            }
+        }
+        if (gamepad1.dpadDownWasPressed()  && team == "blue"){
+            counter++;
+            if (counter > 2){
+                counter = 0;
+            }
+
+            startPose = MirroredPositions[counter];
+        }
+        if (gamepad1.dpadRightWasPressed()&& team == "red") {
+            team = "blue";
+        }
+        else (gamepad1.dpadLeftWasPressed() && team == "blue") {
+            team = "red";
+        }
+        telemetry.addData("team: ", team());
+        telemetry.addData("x: ", startPose.x());
+        telemetry.addData("y: ", startPose.y());
+        telemetry.addData("heading: ", startPose.heading());
+        telemetry.update();
+
+    }
+
+    @Override
+    public void start() {
+
+        schedule(autoRoutine());
+    }
 
     @Override
     public void loop() {
 
-        telemetry.addLine("a for curve test, b for line test");
-        telemetry.update();
-        if (!configured) {
-            if (gamepad1.aWasPressed()) {
-                schedule(autoRoutineCurve());
-                configured = true;
-            } else if (gamepad1.bWasPressed()) {
-                schedule(autoRoutineLine());
-                configured = true;
-            }
-        } else {
         follower.update();
         Scheduler.execute();
-        }
+
     }
 }
