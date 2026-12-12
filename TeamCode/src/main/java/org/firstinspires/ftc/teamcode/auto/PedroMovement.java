@@ -13,7 +13,15 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.groups.Groups.sequential;
-
+/*
+67
+aura
+skibidi ohio
+rizz 2011 Jupiter incident
+hey its me
+its verity
+Rush E
+ */
 @Autonomous
 public class PedroMovement extends OpMode {
     private Follower follower;
