@@ -37,16 +37,25 @@ public class PedroMovement extends OpMode {
                                 p.of(141.5, 141.5, 180)};
 
     // Poses
+
+    // Random startPose: gets overwritten in init loop anyway
     private Pose startPose = p.of(0, 0, 0);
-    private final Pose end = p.of(10, 40, 90);
-    private final Pose point1Control1 = p.of(-10, 20, 0);
+
+    private Pose testPose = p.of(0, 10, 0);
+    private final Pose shootingPosition = p.of(58.4861, 15.4345, 270);
+
     public Path curveTest() {
-        return curve(startPose, point1Control1, end).linear(startPose, end);
+        return line(startPose, testPose).linear(startPose,shootingPosition);
     }
+
+    private Command launchCommand = Command.build()
+            .setExecute(this::launch);
+
 
     private Command autoRoutine() {
         return sequential(
-                follow(follower, curveTest())
+                //follow(follower, curveTest()),
+                launchCommand
         );
     }
 
@@ -57,40 +66,32 @@ public class PedroMovement extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
         follower.update();
-
     }
+
     @Override
     public void init_loop() {
 
-        // Dpad down changes starting position
-        if (gamepad1.dpadDownWasPressed() && Objects.equals(team, "red")){
-            counter++;
-            startPose = Positions[counter];
-            if (counter > 2){
-                counter = 0;
-            }
-        }
-        if (gamepad1.dpadDownWasPressed()  && Objects.equals(team, "blue")){
+        // if gamepad down cycle through the starting locations
+        if (gamepad1.dpadDownWasPressed()){
             counter++;
             if (counter > 2){
                 counter = 0;
             }
-            startPose = MirroredPositions[counter];
+            startPose = (Objects.equals(team, "red") ? Positions[counter] : MirroredPositions[counter]);
         }
 
-        // Dpad left and right change team
-        if (gamepad1.dpadRightWasPressed() && Objects.equals(team, "red")) {
-            team = "blue";
-        }
-        if (gamepad1.dpadLeftWasPressed() && Objects.equals(team, "blue")) {
+        // Change teams
+        if (gamepad1.dpadRightWasPressed()) {
             team = "red";
+        } else if (gamepad1.dpadLeftWasPressed()) {
+            team = "blue";
         }
 
         // Telemetry
         telemetry.addData("team: ", team);
         telemetry.addData("x: ", startPose.x());
         telemetry.addData("y: ", startPose.y());
-        telemetry.addData("heading: ", startPose.heading());
+        telemetry.addData("heading: ", Math.toDegrees(startPose.heading()));
         telemetry.update();
     }
 
@@ -105,9 +106,9 @@ public class PedroMovement extends OpMode {
         Scheduler.execute();
     }
 
-
     // TODO depends on hardware
-    private void launch(){
-        ;
+    private void launch() {
+        telemetry.addData("launching...", "yes");
+        telemetry.update();
     }
 }
