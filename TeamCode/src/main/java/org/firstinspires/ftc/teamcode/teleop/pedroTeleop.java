@@ -139,8 +139,8 @@ public class pedroTeleop extends OpMode {
             case 2: pollenCatcherUp += change; value = pollenCatcherUp; break;
             case 3: pollenCatcherDown += change; value = pollenCatcherDown; break;
             // These need to be upper and lower bound
-            case 4: flywheelPower = updateVariable(flywheelPower, change, 0, 1); value = flywheelPower; break;
-            case 5: intakePower = updateVariable(intakePower, change, 0, 1); value = intakePower; break;
+            case 4: flywheelPower = updateVariable(flywheelPower, change, -1, 1); value = flywheelPower; break;
+            case 5: intakePower = updateVariable(intakePower, change, -1, 1); value = intakePower; break;
         }
         telemetry.addData("adjusting " + names[adjusting], "%.2f", value); // Don't forget telemetry
 

@@ -64,8 +64,6 @@ public class PedroMovement extends OpMode {
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(startPose);
-        follower.update();
     }
 
     @Override
@@ -97,6 +95,8 @@ public class PedroMovement extends OpMode {
 
     @Override
     public void start() {
+        follower.setPose(startPose);
+        follower.update();
         schedule(autoRoutine());
     }
 
