@@ -13,6 +13,8 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.groups.Groups.sequential;
+import com.qualcomm.robotcore.hardware.DcMotor;
+
 /*
 67
 aura
@@ -21,9 +23,13 @@ rizz 2011 Jupiter incident
 hey its me
 its verity
 Rush E
+
+
  */
 @Autonomous
 public class PedroMovement extends OpMode {
+
+    private DcMotor flywheel;
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();
     int counter = 0;
@@ -60,6 +66,7 @@ public class PedroMovement extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
         follower.update();
+        flywheel = hardwareMap.get(DcMotor.class, "flywheel");
 
     }
     @Override
@@ -108,14 +115,14 @@ public class PedroMovement extends OpMode {
         Scheduler.execute();
 
     }
-    @Override
+
     public void launch() {
-        /*
+        /* Loop later idk and idc
        while (double flywheel.power < LAUNCH_POWER; int i=0; i++ ){
            flywheel.setPower(0.3);
         }
         */
-        flywheel.setPower
-       Bob.setPositio()
+        flywheel.setPower(LAUNCH_POWER);
+
     }
 }
