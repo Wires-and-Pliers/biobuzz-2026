@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.internal.opengl.shaders.PositionAttributeShader;
 
 @TeleOp(name = "MovementWithIMU")
 
@@ -51,7 +52,7 @@ public class MovementWithIMU extends OpMode{
         double theta = Math.atan2(forward, right);
         double r = Math.hypot(right, forward);
 
-        Movement mov = new Movement();
+        Movement mov = new Movement(hardwareMap, telemetry);
 
         // Second, rotate angle by the angle the robot is pointing
         theta = AngleUnit.normalizeRadians(theta -
@@ -70,7 +71,7 @@ public class MovementWithIMU extends OpMode{
         telemetry.addLine("Press A to reset Yaw");
         telemetry.addLine("Hold left bumper to drive in robot relative");
 
-        Movement mov = new Movement();
+        Movement mov = new Movement(hardwareMap, telemetry);
 
 
         if (gamepad1.a) {

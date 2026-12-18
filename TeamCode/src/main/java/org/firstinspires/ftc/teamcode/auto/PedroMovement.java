@@ -27,6 +27,8 @@ public class PedroMovement extends OpMode {
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();
     int counter = 0;
+
+    double LAUNCH_POWER = 0.3;
     String team = "red";
     Pose[] Positions = {p.of(0,0,0), p.of(0,70.75,0),
             p.of(0,141.5,0)};
@@ -34,10 +36,10 @@ public class PedroMovement extends OpMode {
                                 p.of(141.5, 141.5, 180)};
 
     // Poses
-    private Pose startPose = p.of(0, 0, 0);
+    private Pose startPose = p.of(48, 0, 270);
     private final Pose park = p.of(5, 5, 90);
 
-    private final Pose end = p.of(10, 40, 90);
+    private final Pose end = p.of(48, 14, 270);
     private final Pose point1Control1 = p.of(-10, 20, 0);
     public Path curveTest() {
         return curve(startPose, point1Control1, end).linear(startPose, end);
@@ -78,13 +80,13 @@ public class PedroMovement extends OpMode {
 
             startPose = MirroredPositions[counter];
         }
-        if (gamepad1.dpadRightWasPressed()&& team == "red") {
+        if (gamepad1.dpadRightWasPressed()&&team == "red") {
             team = "blue";
         }
-        else (gamepad1.dpadLeftWasPressed() && team == "blue") {
+        else if (gamepad1.dpadLeftWasPressed()&&team == "blue") {
             team = "red";
         }
-        telemetry.addData("team: ", team());
+        telemetry.addData("team: ", team);
         telemetry.addData("x: ", startPose.x());
         telemetry.addData("y: ", startPose.y());
         telemetry.addData("heading: ", startPose.heading());
@@ -96,6 +98,7 @@ public class PedroMovement extends OpMode {
     public void start() {
 
         schedule(autoRoutine());
+        launch();
     }
 
     @Override
@@ -104,5 +107,15 @@ public class PedroMovement extends OpMode {
         follower.update();
         Scheduler.execute();
 
+    }
+    @Override
+    public void launch() {
+        /*
+       while (double flywheel.power < LAUNCH_POWER; int i=0; i++ ){
+           flywheel.setPower(0.3);
+        }
+        */
+        flywheel.setPower
+       Bob.setPositio()
     }
 }
