@@ -14,6 +14,8 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
+import static com.pedropathing.ivy.commands.Commands.*;
 
 /*
 67
@@ -30,62 +32,77 @@ Rush E
 public class PedroMovement extends OpMode {
 
     private DcMotor flywheel;
+
+    private DcMotor intake;
     private Follower follower;
-    private final PoseFactory p = PoseFactory.degrees();
-    int counter = 0;
+
+
+    private Servo bob;
+    private PoseFactory p = PoseFactory.degrees();
+    int startPoseIndex = 0;
+
+    double bobOpen = 0;
+    double bobClose = 0.5;
 
     double LAUNCH_POWER = 0.3;
+
+    double INTAKE_POWER = 1.0;
+
+    int INTAKE_TIME = 1000;
     String team = "red";
-    Pose[] Positions = {p.of(0,0,0), p.of(0,70.75,0),
+    /*Pose[] RedPositions = {p.of(0,0,0), p.of(0,70.75,0),
             p.of(0,141.5,0)};
-    Pose[] MirroredPositions = {p.of(141.5, 0, 180), p.of(141.5,70.75, 180),
+    Pose[] BluePositions = {p.of(141.5, 0, 180), p.of(141.5,70.75, 180),
                                 p.of(141.5, 141.5, 180)};
+*/
 
     // Poses
-    private Pose startPose = p.of(48, 0, 270);
-    private final Pose park = p.of(5, 5, 90);
+    private Pose startPose;
+    private Pose park;
 
-    private final Pose end = p.of(48, 14, 270);
-    private final Pose point1Control1 = p.of(-10, 20, 0);
-    public Path curveTest() {
-        return curve(startPose, point1Control1, end).linear(startPose, end);
+    private Pose end;
+
+    private Pose launch;
+    //private final Pose point1Control1 = p.of(-, 20, 0);
+    public Path path1() {
+        return line(startPose, launch).linear(startPose, launch);
+    }
+    public Path path2() {
+        return line(launch, end).linear(launch, end);
     }
 
 
     private Command autoRoutine() {
         return sequential(
-                follow(follower, curveTest())
+                follow(follower, path1()),
+                launch(),
+                follow(follower, path2())
         );
+
     }
 
 
     @Override
     public void init() {
         Scheduler.reset();
+        createPoses();
 
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
         follower.update();
         flywheel = hardwareMap.get(DcMotor.class, "flywheel");
+        intake = hardwareMap.get(DcMotor.class, "intake");
+        bob = hardwareMap.get(Servo.class, "bob");
 
     }
     @Override
     public void init_loop() {
 
-        if (gamepad1.dpadDownWasPressed() && team == "blue"){
-            counter++;
-            startPose = Positions[counter];
-            if (counter > 2){
-                counter = 0;
+        if (gamepad1.dpadUpWasPressed()){
+            startPoseIndex++;
+            if (startPoseIndex > 2){
+                startPoseIndex = 0;
             }
-        }
-        if (gamepad1.dpadDownWasPressed()  && team == "blue"){
-            counter++;
-            if (counter > 2){
-                counter = 0;
-            }
-
-            startPose = MirroredPositions[counter];
         }
         if (gamepad1.dpadRightWasPressed()&&team == "red") {
             team = "blue";
@@ -97,6 +114,7 @@ public class PedroMovement extends OpMode {
         telemetry.addData("x: ", startPose.x());
         telemetry.addData("y: ", startPose.y());
         telemetry.addData("heading: ", startPose.heading());
+        telemetry.addData("Starting Position: ", startPoseIndex);
         telemetry.update();
 
     }
@@ -104,8 +122,26 @@ public class PedroMovement extends OpMode {
     @Override
     public void start() {
 
+        if (team.equals("blue")) {
+            p = p.mirrorX(70.75);
+        }
+
         schedule(autoRoutine());
+
         launch();
+    }
+
+    private void createPoses() {
+        Pose[] StartPositions = {p.of(0,0,0), p.of(0,70.75,0),
+                p.of(0,141.5,0)};
+        startPose = StartPositions[startPoseIndex];
+        park = p.of(5, 5, 90);
+        launch = p.of(48, 14, 270);
+        end = p.of(0,0,270);
+        telemetry.addData("start heading: ", startPose.heading());
+        telemetry.addData("end heading: ", end.heading());
+        telemetry.update();
+
     }
 
     @Override
@@ -116,13 +152,26 @@ public class PedroMovement extends OpMode {
 
     }
 
-    public void launch() {
-        /* Loop later idk and idc
-       while (double flywheel.power < LAUNCH_POWER; int i=0; i++ ){
-           flywheel.setPower(0.3);
-        }
-        */
-        flywheel.setPower(LAUNCH_POWER);
+    public Command launch() {
+        double bobPrecision = 0.1;
+        Command turnOnFlywheel = Command.build()
+                //.setStart()
 
+                .setExecute(() -> flywheel.setPower(LAUNCH_POWER))
+                .setDone(() -> Math.abs(flywheel.getPower() - LAUNCH_POWER) < LAUNCH_POWER * 0.1);
+        Command openBob = Command.build()
+                .setExecute(() -> bob.setPosition(bobOpen))
+                .setDone(() -> Math.abs(bob.getPosition()-bobOpen)<bobPrecision)
+
+                ;
+        Command turnOnIntake = Command.build()
+                .setExecute(() -> intake.setPower(INTAKE_POWER))
+                .setDone(() -> Math.abs(intake.getPower() - INTAKE_POWER) < INTAKE_POWER * 0.1);
+        Command closeBob = Command.build()
+                .setExecute(() -> bob.setPosition(bobClose))
+                .setDone(() -> Math.abs(bob.getPosition()-bobClose)<bobPrecision);
+       // Command stopIntake = Command.build();
+                //.setExecute(() -> intake.setPower(0));
+        return sequential(turnOnFlywheel, openBob,turnOnIntake, waitMs(INTAKE_TIME),closeBob);
     }
 }
