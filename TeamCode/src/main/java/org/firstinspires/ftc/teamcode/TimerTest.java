@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
-
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -17,9 +15,7 @@ import org.firstinspires.ftc.robotcontroller.external.samples.externalhardware.R
 @TeleOp(name="Timer Test")
 
 
-
 public class TimerTest extends OpMode {
-
 
     boolean timer = false;
     long startTime = 0;
@@ -27,13 +23,9 @@ public class TimerTest extends OpMode {
     double time = 0;
     double intake = 0;
 
-
     @Override
     public void init() {
-
     }
-
-
 
     @Override
     public void loop() {
@@ -66,7 +58,5 @@ public class TimerTest extends OpMode {
 
         telemetry.addData("total time", timeTotal);
         telemetry.update();
-
-
     }
 }

@@ -77,6 +77,7 @@ public class TurretTest extends LinearOpMode {
     private Servo turret;
     double xOffset;
     double yOffset;
+    double pos = 0;
 
 
     @Override
@@ -93,7 +94,7 @@ public class TurretTest extends LinearOpMode {
         limelight.pipelineSwitch(0);
 
         // Initialize position of servo
-        turret.setPosition(0);
+        turret.setPosition(0.5);
 
         /*
          * Starts polling for data.  If you neglect to call start(), getLatestResult() will return null.
@@ -174,7 +175,7 @@ public class TurretTest extends LinearOpMode {
                 }
 
                 // Calculate postion of servo based on angle given in camera
-                double pos = angleX/300 + 0.3;
+                double pos = angleX/300 + 0.5;
                 turret.setPosition(pos);
 
                 // Calculate distance to AprilTag
@@ -188,11 +189,9 @@ public class TurretTest extends LinearOpMode {
                 double AprilTagHeight = 126.0;
                 double distanceToTag = (AprilTagHeight-heightLimelight)/sin((45.0+angleY) * Math.PI /180.0);
                 telemetry.addData("Distance To Tag: ", df.format(distanceToTag));
-
             } else {
                 telemetry.addData("Limelight", "No data available");
             }
-
             telemetry.update();
         }
         limelight.stop();
