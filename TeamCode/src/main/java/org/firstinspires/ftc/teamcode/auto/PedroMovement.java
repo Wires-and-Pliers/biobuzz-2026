@@ -60,23 +60,30 @@ public class PedroMovement extends OpMode {
     private Pose startPose;
     private Pose park;
 
-    private Pose end;
+    private Pose pollenIntake;
 
     private Pose launch;
+
     //private final Pose point1Control1 = p.of(-, 20, 0);
     public Path path1() {
         return line(startPose, launch).linear(startPose, launch);
     }
+
     public Path path2() {
-        return line(launch, end).linear(launch, end);
+        return line(launch, pollenIntake).linear(launch, pollenIntake);
     }
 
+    public Path path3() {
+        return line(pollenIntake, launch).linear(pollenIntake, launch);
+    }
 
     private Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
                 launch(),
-                follow(follower, path2())
+                follow(follower, path2()),
+                intake(),
+                follow(follower, path3())
         );
 
     }
@@ -95,19 +102,19 @@ public class PedroMovement extends OpMode {
         bob = hardwareMap.get(Servo.class, "bob");
 
     }
+
     @Override
     public void init_loop() {
 
-        if (gamepad1.dpadUpWasPressed()){
+        if (gamepad1.dpadUpWasPressed()) {
             startPoseIndex++;
-            if (startPoseIndex > 2){
+            if (startPoseIndex > 2) {
                 startPoseIndex = 0;
             }
         }
-        if (gamepad1.dpadRightWasPressed()&&team == "red") {
+        if (gamepad1.dpadRightWasPressed() && team == "red") {
             team = "blue";
-        }
-        else if (gamepad1.dpadLeftWasPressed()&&team == "blue") {
+        } else if (gamepad1.dpadLeftWasPressed() && team == "blue") {
             team = "red";
         }
         telemetry.addData("team: ", team);
@@ -118,7 +125,8 @@ public class PedroMovement extends OpMode {
         telemetry.update();
 
     }
-//
+
+    //
     @Override
     public void start() {
 
@@ -132,14 +140,15 @@ public class PedroMovement extends OpMode {
     }
 
     private void createPoses() {
-        Pose[] StartPositions = {p.of(0,0,0), p.of(0,70.75,0),
-                p.of(0,141.5,0)};
+        Pose[] StartPositions = {p.of(0, 0, 0), p.of(0, 70.75, 0),
+                p.of(0, 141.5, 0)};
         startPose = StartPositions[startPoseIndex];
         park = p.of(5, 5, 90);
         launch = p.of(48, 14, 270);
-        end = p.of(0,0,270);
+        pollenIntake = p.of(0, 0, 270);
+
         telemetry.addData("start heading: ", startPose.heading());
-        telemetry.addData("end heading: ", end.heading());
+        telemetry.addData("end heading: ", pollenIntake.heading());
         telemetry.update();
 
     }
@@ -161,17 +170,23 @@ public class PedroMovement extends OpMode {
                 .setDone(() -> Math.abs(flywheel.getPower() - LAUNCH_POWER) < LAUNCH_POWER * 0.1);
         Command openBob = Command.build()
                 .setExecute(() -> bob.setPosition(bobOpen))
-                .setDone(() -> Math.abs(bob.getPosition()-bobOpen)<bobPrecision)
-
-                ;
+                .setDone(() -> Math.abs(bob.getPosition() - bobOpen) < bobPrecision);
         Command turnOnIntake = Command.build()
                 .setExecute(() -> intake.setPower(INTAKE_POWER))
                 .setDone(() -> Math.abs(intake.getPower() - INTAKE_POWER) < INTAKE_POWER * 0.1);
         Command closeBob = Command.build()
                 .setExecute(() -> bob.setPosition(bobClose))
-                .setDone(() -> Math.abs(bob.getPosition()-bobClose)<bobPrecision);
-       // Command stopIntake = Command.build();
-                //.setExecute(() -> intake.setPower(0));
-        return sequential(turnOnFlywheel, openBob,turnOnIntake, waitMs(INTAKE_TIME),closeBob);
+                .setDone(() -> Math.abs(bob.getPosition() - bobClose) < bobPrecision);
+        // Command stopIntake = Command.build();
+        //.setExecute(() -> intake.setPower(0));
+        return sequential(turnOnFlywheel, openBob, turnOnIntake, waitMs(INTAKE_TIME), closeBob);
+    }
+
+    public Command intake() {
+        Command turnOnIntake = Command.build()
+                .setExecute(() -> intake.setPower(INTAKE_POWER))
+                .setDone(() -> Math.abs(intake.getPower() - INTAKE_POWER) < INTAKE_POWER * 0.1);
+
+        return sequential(turnOnIntake);
     }
 }
