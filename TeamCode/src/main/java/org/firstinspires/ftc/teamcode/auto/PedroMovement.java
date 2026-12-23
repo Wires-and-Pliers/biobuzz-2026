@@ -40,7 +40,7 @@ public class PedroMovement extends OpMode {
     private Servo bob;
     private PoseFactory p = PoseFactory.degrees();
     int startPoseIndex = 0;
-    String[] startPoseNames = {"Corner","center","far corner"}; //todo make better names -TJ
+    String[] startPoseNames = {"near corner","center of wall","far corner"}; //todo make better names -TJ
 
     int pathIndex = 0;
     String[] pathNames = {"launch flower launch"}; //todo add these options when we add other options
