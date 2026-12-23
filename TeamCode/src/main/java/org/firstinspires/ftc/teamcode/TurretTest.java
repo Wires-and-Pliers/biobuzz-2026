@@ -40,6 +40,7 @@ import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
@@ -74,10 +75,13 @@ import java.util.List;
 public class TurretTest extends LinearOpMode {
 
     private Limelight3A limelight;
-    private Servo turret;
+    private CRServo turret;
     double xOffset;
     double yOffset;
-    double pos = 0;
+    double power = 0;
+    double max = 0.1;
+    double min = -0.1;
+    double powerT = 0;
 
 
     @Override
@@ -87,14 +91,11 @@ public class TurretTest extends LinearOpMode {
         df.setRoundingMode(RoundingMode.FLOOR);
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        turret = hardwareMap.get(Servo.class, "turret");
+        turret = hardwareMap.get(CRServo.class, "turret");
 
         telemetry.setMsTransmissionInterval(11);
 
         limelight.pipelineSwitch(0);
-
-        // Initialize position of servo
-        turret.setPosition(0.5);
 
         /*
          * Starts polling for data.  If you neglect to call start(), getLatestResult() will return null.
@@ -107,40 +108,19 @@ public class TurretTest extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            if (gamepad1.aWasPressed()) {
-                turret.setPosition(0.5);
-            }
-            if(gamepad1.bWasPressed()) {
-                turret.setPosition(0);
-            }
-
+            telemetry.addData("servo power", powerT);
             LLStatus status = limelight.getStatus();
-            telemetry.addData("Name", "%s",
-                    status.getName());
-            telemetry.addData("LL", "Temp: %.1fC, CPU: %.1f%%, FPS: %d",
-                    status.getTemp(), status.getCpu(),(int)status.getFps());
-            telemetry.addData("Pipeline", "Index: %d, Type: %s",
-                    status.getPipelineIndex(), status.getPipelineType());
+            turret.setPower(powerT);
 
             LLResult result = limelight.getLatestResult();
             if (result.isValid()) {
                 // Access general information
                 Pose3D botpose = result.getBotpose();
-                double captureLatency = result.getCaptureLatency();
-                double targetingLatency = result.getTargetingLatency();
-                double parseLatency = result.getParseLatency();
-                telemetry.addData("LL Latency", df.format(captureLatency + targetingLatency));
-                telemetry.addData("Parse Latency", df.format(parseLatency));
-                telemetry.addData("PythonOutput", java.util.Arrays.toString(result.getPythonOutput()));
 
                 telemetry.addData("tx", df.format(result.getTx()));
                 // Get the x angle from the Camera Data
                 double angleX = result.getTx();
                 telemetry.addData("txnc", df.format(result.getTxNC()));
-                telemetry.addData("ty", df.format(result.getTy()));
-                // Get y angle from Camera Data
-                double angleY = result.getTy();
-                telemetry.addData("tync", df.format(result.getTyNC()));
 
                 telemetry.addData("Botpose", botpose.toString());
 
@@ -150,33 +130,16 @@ public class TurretTest extends LinearOpMode {
                     telemetry.addData("Barcode", "Data: %s", br.getData());
                 }
 
-                // Access classifier results
-                List<LLResultTypes.ClassifierResult> classifierResults = result.getClassifierResults();
-                for (LLResultTypes.ClassifierResult cr : classifierResults) {
-                    telemetry.addData("Classifier", "Class: %s, Confidence: %.2f", cr.getClassName(), cr.getConfidence());
-                }
-
-                // Access detector results
-                List<LLResultTypes.DetectorResult> detectorResults = result.getDetectorResults();
-                for (LLResultTypes.DetectorResult dr : detectorResults) {
-                    telemetry.addData("Detector", "Class: %s, Area: %.2f", dr.getClassName(), dr.getTargetArea());
-                }
-
-                // Access fiducial results
                 List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
                 for (LLResultTypes.FiducialResult fr : fiducialResults) {
                     telemetry.addData("Fiducial", "ID: %d, Family: %s, X: %.2f, Y: %.2f", fr.getFiducialId(), fr.getFamily(), fr.getTargetXDegrees(), fr.getTargetYDegrees());
                 }
 
-                // Access color results
-                List<LLResultTypes.ColorResult> colorResults = result.getColorResults();
-                for (LLResultTypes.ColorResult cr : colorResults) {
-                    telemetry.addData("Color", "X: %.2f, Y: %.2f", cr.getTargetXDegrees(), cr.getTargetYDegrees());
-                }
-
-                // Calculate postion of servo based on angle given in camera
-                double pos = angleX/300 + 0.5;
-                turret.setPosition(pos);
+                // power as a function of the offset of x value in the camera.
+                double power = angleX;
+                //clamps the power value between min and max (-1 and 1)
+                powerT = Math.max(min, Math.min(max, power));
+                turret.setPower(powerT);
 
                 // Calculate distance to AprilTag
                 /* Some experimental results
@@ -187,10 +150,11 @@ public class TurretTest extends LinearOpMode {
                  * 135      | 134 */
                 double heightLimelight = 11.0;
                 double AprilTagHeight = 126.0;
-                double distanceToTag = (AprilTagHeight-heightLimelight)/sin((45.0+angleY) * Math.PI /180.0);
-                telemetry.addData("Distance To Tag: ", df.format(distanceToTag));
+                // double distanceToTag = (AprilTagHeight-heightLimelight)/sin((45.0+angleY) * Math.PI /180.0);
+                // telemetry.addData("Distance To Tag: ", df.format(distanceToTag));
             } else {
                 telemetry.addData("Limelight", "No data available");
+                powerT = 0;
             }
             telemetry.update();
         }
