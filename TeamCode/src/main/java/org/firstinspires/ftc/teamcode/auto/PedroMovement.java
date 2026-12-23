@@ -40,6 +40,11 @@ public class PedroMovement extends OpMode {
     private Servo bob;
     private PoseFactory p = PoseFactory.degrees();
     int startPoseIndex = 0;
+    String[] startPoseNames = {"Corner","center","far corner"}; //todo make better names -TJ
+
+    int pathIndex = 0;
+    String[] pathNames = {"launch flower launch"}; //todo add these options when we add other options
+    //todo also make better names
 
     double bobOpen = 0;
     double bobClose = 0.5;
@@ -60,33 +65,38 @@ public class PedroMovement extends OpMode {
     private Pose startPose;
     private Pose park;
 
-    private Pose pollenIntake;
+    private Pose pollenIntake; //position of pollen in the corner
 
     private Pose launch;
 
     //private final Pose point1Control1 = p.of(-, 20, 0);
-    public Path path1() {
+    public Path pathStartCornerToLaunch() {
         return line(startPose, launch).linear(startPose, launch);
     }
 
-    public Path path2() {
+    public Path pathLaunchtoIntake() {
         return line(launch, pollenIntake).linear(launch, pollenIntake);
     }
 
-    public Path path3() {
+    public Path pathIntaketoLaunch() {
         return line(pollenIntake, launch).linear(pollenIntake, launch);
     }
 
+    public Path pathGenerator(Pose start, Pose end){
+        return line(start, end).linear(start, end);
+    }
     private Command autoRoutine() {
         return sequential(
-                follow(follower, path1()),
+                follow(follower, pathGenerator(startPose, launch)),
                 launch(),
-                follow(follower, path2()),
+                follow(follower, pathGenerator(launch, pollenIntake)),
                 intake(),
-                follow(follower, path3())
+                follow(follower, pathGenerator(pollenIntake, launch))
+
         );
 
     }
+
 
 
     @Override
@@ -117,11 +127,14 @@ public class PedroMovement extends OpMode {
         } else if (gamepad1.dpadLeftWasPressed() && team == "blue") {
             team = "red";
         }
+
+
         telemetry.addData("team: ", team);
         telemetry.addData("x: ", startPose.x());
         telemetry.addData("y: ", startPose.y());
         telemetry.addData("heading: ", startPose.heading());
         telemetry.addData("Starting Position: ", startPoseIndex);
+        telemetry.addData("Starting Position Name: ", startPoseNames[startPoseIndex]);
         telemetry.update();
 
     }
@@ -136,7 +149,7 @@ public class PedroMovement extends OpMode {
 
         schedule(autoRoutine());
 
-        launch();
+        launch(); //see if this should be removed - TJ
     }
 
     private void createPoses() {
@@ -168,7 +181,7 @@ public class PedroMovement extends OpMode {
 
                 .setExecute(() -> flywheel.setPower(LAUNCH_POWER))
                 .setDone(() -> Math.abs(flywheel.getPower() - LAUNCH_POWER) < LAUNCH_POWER * 0.1);
-        Command openBob = Command.build()
+       /* Command openBob = Command.build()
                 .setExecute(() -> bob.setPosition(bobOpen))
                 .setDone(() -> Math.abs(bob.getPosition() - bobOpen) < bobPrecision);
         Command turnOnIntake = Command.build()
@@ -179,7 +192,7 @@ public class PedroMovement extends OpMode {
                 .setDone(() -> Math.abs(bob.getPosition() - bobClose) < bobPrecision);
         // Command stopIntake = Command.build();
         //.setExecute(() -> intake.setPower(0));
-        return sequential(turnOnFlywheel, openBob, turnOnIntake, waitMs(INTAKE_TIME), closeBob);
+        */return sequential(turnOnFlywheel/*, openBob, turnOnIntake, waitMs(INTAKE_TIME), closeBob*/);
     }
 
     public Command intake() {
