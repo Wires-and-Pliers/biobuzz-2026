@@ -47,7 +47,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /*
  * This OpMode illustrates how to use the Limelight3A Vision Sensor.
@@ -82,6 +84,21 @@ public class TurretTest extends LinearOpMode {
     double max = 0.1;
     double min = -0.1;
     double powerT = 0;
+    double bandwidth = 0.3;
+    double farOffset = 9.0;
+    double nearOffset = 41;
+    int[] blueGoal1 = {39, 40, 38, 41};
+    Map<Integer, Double> offsetMap = new HashMap<>();
+    private LLResultTypes.FiducialResult pickGoalTag(List<LLResultTypes.FiducialResult> fiducialResults){
+        for (int wantedID : blueGoal1) {
+            for(LLResultTypes.FiducialResult fr : fiducialResults){
+                if (fr.getFiducialId() == wantedID) {
+                    return fr;
+                }
+            }
+        }
+        return null;
+    }
 
 
     @Override
@@ -92,6 +109,11 @@ public class TurretTest extends LinearOpMode {
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         turret = hardwareMap.get(CRServo.class, "turret");
+
+        offsetMap.put(38, farOffset);
+        offsetMap.put(39, nearOffset);
+        offsetMap.put(40, -nearOffset);
+        offsetMap.put(41, -farOffset);
 
         telemetry.setMsTransmissionInterval(11);
 
@@ -110,7 +132,6 @@ public class TurretTest extends LinearOpMode {
 
             telemetry.addData("servo power", powerT);
             LLStatus status = limelight.getStatus();
-            turret.setPower(powerT);
 
             LLResult result = limelight.getLatestResult();
             if (result.isValid()) {
@@ -119,27 +140,34 @@ public class TurretTest extends LinearOpMode {
 
                 telemetry.addData("tx", df.format(result.getTx()));
                 // Get the x angle from the Camera Data
-                double angleX = result.getTx();
-                telemetry.addData("txnc", df.format(result.getTxNC()));
+
 
                 telemetry.addData("Botpose", botpose.toString());
 
-                // Access barcode results
-                List<LLResultTypes.BarcodeResult> barcodeResults = result.getBarcodeResults();
-                for (LLResultTypes.BarcodeResult br : barcodeResults) {
-                    telemetry.addData("Barcode", "Data: %s", br.getData());
-                }
-
                 List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
-                for (LLResultTypes.FiducialResult fr : fiducialResults) {
-                    telemetry.addData("Fiducial", "ID: %d, Family: %s, X: %.2f, Y: %.2f", fr.getFiducialId(), fr.getFamily(), fr.getTargetXDegrees(), fr.getTargetYDegrees());
-                }
 
-                // power as a function of the offset of x value in the camera.
-                double power = angleX;
-                //clamps the power value between min and max (-1 and 1)
-                powerT = Math.max(min, Math.min(max, power));
-                turret.setPower(powerT);
+                LLResultTypes.FiducialResult tag = pickGoalTag(fiducialResults);
+                if (tag !=null){
+                    int tagId = tag.getFiducialId();
+                    double angleX = tag.getTargetXDegrees() + offsetMap.getOrDefault(tagId, 0.0);
+                    telemetry.addData("target tag", tag.getFiducialId());
+                    telemetry.addData("angle offset X", angleX);
+                    if (Math.abs(angleX)>=bandwidth) {
+                        powerT = Math.max(min, Math.min(max, angleX));
+                    } else {
+                        powerT=0;
+                    }
+                } else {
+                    telemetry.addData("target tag:", "none");
+                    powerT = 0;
+                }
+                if (gamepad1.aWasPressed()){
+                    bandwidth += 0.1;
+                }
+                if (gamepad1.bWasPressed()){
+                    bandwidth -= 0.1;
+                }
+                telemetry.addData("bandwidth:", bandwidth);
 
                 // Calculate distance to AprilTag
                 /* Some experimental results
@@ -155,8 +183,10 @@ public class TurretTest extends LinearOpMode {
             } else {
                 telemetry.addData("Limelight", "No data available");
                 powerT = 0;
+
             }
             telemetry.update();
+            turret.setPower(powerT);
         }
         limelight.stop();
     }
