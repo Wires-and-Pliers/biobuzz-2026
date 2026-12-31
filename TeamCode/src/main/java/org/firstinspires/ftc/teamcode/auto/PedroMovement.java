@@ -37,23 +37,20 @@ public class PedroMovement extends OpMode {
     private Follower follower;
 
 
+
     private Servo bob;
     private PoseFactory p = PoseFactory.degrees();
     int startPoseIndex = 0;
-    String[] startPoseNames = {"near corner","center of wall","far corner"}; //todo make better names -TJ
+    String[] startPoseNames = {"audience corner","center of wall","dark corner"};
 
     int pathIndex = 0;
-    String[] pathNames = {"launch flower launch"}; //todo add these options when we add other options
+    String[] pathNames = {"launch flower launch"}; // todo add these options when we add other options
     //todo also make better names
-
     double bobOpen = 0;
     double bobClose = 0.5;
-
     double LAUNCH_POWER = 0.3;
-
     double INTAKE_POWER = 1.0;
-
-    int INTAKE_TIME = 1000;
+    int INTAKE_TIME = 3000;
     String team = "red";
     /*Pose[] RedPositions = {p.of(0,0,0), p.of(0,70.75,0),
             p.of(0,141.5,0)};
@@ -65,11 +62,13 @@ public class PedroMovement extends OpMode {
     private Pose startPose;
     private Pose park;
 
+
     private Pose pollenIntake; //position of pollen in the corner
 
     private Pose launch;
 
     //private final Pose point1Control1 = p.of(-, 20, 0);
+    private final Pose center = p.of(70.75,70.75,0);
     public Path pathStartCornerToLaunch() {
         return line(startPose, launch).linear(startPose, launch);
     }
@@ -85,15 +84,17 @@ public class PedroMovement extends OpMode {
     public Path pathGenerator(Pose start, Pose end){
         return line(start, end).linear(start, end);
     }
-    private Command autoRoutine() {
+    private Command autonomousRoutine() {
         return sequential(
                 follow(follower, pathGenerator(startPose, launch)),
                 launch(),
                 follow(follower, pathGenerator(launch, pollenIntake)),
                 intake(),
                 follow(follower, pathGenerator(pollenIntake, launch))
-
         );
+        //return goToLaunch
+        //return goToFlower
+        //return backToLaunch
 
     }
 
@@ -144,12 +145,14 @@ public class PedroMovement extends OpMode {
     public void start() {
 
         if (team.equals("blue")) {
-            p = p.mirrorX(70.75);
+            p = p.mirrorAroundPoint(center);
         }
 
-        schedule(autoRoutine());
+        Scheduler.schedule(autonomousRoutine());
+        //launch(); //see if this should be removed - TJ
 
-        launch(); //see if this should be removed - TJ
+
+
     }
 
     private void createPoses() {
@@ -177,11 +180,11 @@ public class PedroMovement extends OpMode {
     public Command launch() {
         double bobPrecision = 0.1;
         Command turnOnFlywheel = Command.build()
-                //.setStart()
-
+                // .setStart, .setExecute, and .setDone are all optional parts to each command
                 .setExecute(() -> flywheel.setPower(LAUNCH_POWER))
+
                 .setDone(() -> Math.abs(flywheel.getPower() - LAUNCH_POWER) < LAUNCH_POWER * 0.1);
-       /* Command openBob = Command.build()
+        Command openBob = Command.build()
                 .setExecute(() -> bob.setPosition(bobOpen))
                 .setDone(() -> Math.abs(bob.getPosition() - bobOpen) < bobPrecision);
         Command turnOnIntake = Command.build()
@@ -190,17 +193,19 @@ public class PedroMovement extends OpMode {
         Command closeBob = Command.build()
                 .setExecute(() -> bob.setPosition(bobClose))
                 .setDone(() -> Math.abs(bob.getPosition() - bobClose) < bobPrecision);
-        // Command stopIntake = Command.build();
-        //.setExecute(() -> intake.setPower(0));
-        */return sequential(turnOnFlywheel/*, openBob, turnOnIntake, waitMs(INTAKE_TIME), closeBob*/);
-    }
+         Command stopIntake = Command.build()
+                 .setExecute(() -> intake.setPower(0));
 
+        return sequential(turnOnFlywheel, openBob, turnOnIntake, waitMs(INTAKE_TIME), closeBob, stopIntake);
+    }
+//random comment
     public Command intake() {
         Command turnOnIntake = Command.build()
                 .setExecute(() -> intake.setPower(INTAKE_POWER))
                 .setDone(() -> Math.abs(intake.getPower() - INTAKE_POWER) < INTAKE_POWER * 0.1);
-
-        return sequential(turnOnIntake);
+        Command stopIntake = Command.build()
+                .setExecute(() -> intake.setPower(0));
+        return sequential(turnOnIntake, waitMs(INTAKE_TIME), stopIntake);
     }
 }
 //        We're no strangers to love
