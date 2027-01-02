@@ -51,6 +51,7 @@ public class PedroMovement extends OpMode {
     double LAUNCH_POWER = 0.3;
     double INTAKE_POWER = 1.0;
     int INTAKE_TIME = 3000;
+    int LAUNCH_TIME = 5000;
     String team = "red";
     /*Pose[] RedPositions = {p.of(0,0,0), p.of(0,70.75,0),
             p.of(0,141.5,0)};
@@ -180,7 +181,7 @@ public class PedroMovement extends OpMode {
     public Command launch() {
         double bobPrecision = 0.1;
         Command turnOnFlywheel = Command.build()
-                // .setStart, .setExecute, and .setDone are all optional parts to each command
+                // .setStar is an optional part to each command
                 .setExecute(() -> flywheel.setPower(LAUNCH_POWER))
 
                 .setDone(() -> Math.abs(flywheel.getPower() - LAUNCH_POWER) < LAUNCH_POWER * 0.1);
@@ -193,21 +194,18 @@ public class PedroMovement extends OpMode {
         Command closeBob = Command.build()
                 .setExecute(() -> bob.setPosition(bobClose))
                 .setDone(() -> Math.abs(bob.getPosition() - bobClose) < bobPrecision);
-         Command stopIntake = Command.build()
-                 .setExecute(() -> intake.setPower(0));
 
-        return sequential(turnOnFlywheel, openBob, turnOnIntake, waitMs(INTAKE_TIME), closeBob, stopIntake);
+        return sequential(turnOnFlywheel, openBob, turnOnIntake, waitMs(LAUNCH_TIME), closeBob);
     }
 //random comment
     public Command intake() {
         Command turnOnIntake = Command.build()
                 .setExecute(() -> intake.setPower(INTAKE_POWER))
                 .setDone(() -> Math.abs(intake.getPower() - INTAKE_POWER) < INTAKE_POWER * 0.1);
-        Command stopIntake = Command.build()
-                .setExecute(() -> intake.setPower(0));
-        return sequential(turnOnIntake, waitMs(INTAKE_TIME), stopIntake);
+        return sequential(turnOnIntake, waitMs(INTAKE_TIME));
     }
 }
+
 //        We're no strangers to love
 //        You know the rules and so do I
 //        A full commitment's what I'm thinking of
@@ -271,6 +269,6 @@ public class PedroMovement extends OpMode {
 //        Never gonna give you up
 //        Never gonna let you down
 //        Never gonna run around and desert you
-//        Never gonna make you cry
+//      Never gonna make you cry
 //        Never gonna say goodbye
-//        Never gonna tell a lie and hurt you
+//       Never gonna tell a lie and hurt you
